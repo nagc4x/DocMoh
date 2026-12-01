@@ -1,0 +1,47 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 893 >>
+stream
+BT
+/F1 11 Tf
+50 760 Td
+16 TL
+(DOCMOH DIAGNOSTICS LABORATORY - SYNTHETIC SAMPLE REPORT) Tj
+T* (Patient: Aarav Mehta \(DOB: 1992-04-18\) | Category: Complete Blood Count \(CBC\)) Tj
+T* (Lab: Aurora Clinical Diagnostics | Date: 2026-11-18) Tj
+T* (------------------------------------------------------------------------) Tj
+T* (Hemoglobin: 14.2 g/dL \(Reference Range: 13.5 - 17.5 g/dL\) [NORMAL]) Tj
+T* (WBC Count: 11.4 x10^3/uL \(Reference Range: 4.0 - 11.0 x10^3/uL\) [HIGH]) Tj
+T* (Platelet Count: 245 x10^3/uL \(Reference Range: 150 - 410 x10^3/uL\) [NORMAL]) Tj
+T* (RBC Count: 4.9 million/uL \(Reference Range: 4.5 - 5.9 million/uL\) [NORMAL]) Tj
+T* (Hematocrit \(PCV\): 43.1 % \(Reference Range: 41.0 - 50.0 %\) [NORMAL]) Tj
+T* (MCV: 88.0 fL \(Reference Range: 80.0 - 100.0 fL\) [NORMAL]) Tj
+T* (Note: Mildly elevated WBC count. Correlate clinically with recent infection or stress.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001185 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1255
+%%EOF

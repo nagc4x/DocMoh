@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 792 >>
+stream
+BT
+/F1 11 Tf
+50 760 Td
+16 TL
+(DOCMOH DIAGNOSTICS LABORATORY - SYNTHETIC SAMPLE REPORT) Tj
+T* (Patient: Aarav Mehta \(DOB: 1992-04-18\) | Category: Lipid Profile) Tj
+T* (Lab: Aurora Clinical Diagnostics | Date: 2026-10-22) Tj
+T* (------------------------------------------------------------------------) Tj
+T* (Total Cholesterol: 214 mg/dL \(Reference Range: < 200 mg/dL\) [HIGH]) Tj
+T* (LDL Cholesterol: 138 mg/dL \(Reference Range: < 100 mg/dL\) [HIGH]) Tj
+T* (HDL Cholesterol: 48 mg/dL \(Reference Range: >= 40 mg/dL\) [NORMAL]) Tj
+T* (Triglycerides: 142 mg/dL \(Reference Range: < 150 mg/dL\) [NORMAL]) Tj
+T* (VLDL Cholesterol: 28 mg/dL \(Reference Range: 5 - 30 mg/dL\) [NORMAL]) Tj
+T* (Note: Borderline elevated Total and LDL cholesterol. Discuss lifestyle/diet with cardiologist.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001084 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1154
+%%EOF

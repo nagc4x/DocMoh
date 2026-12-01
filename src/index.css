@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle Apple-inspired ambient backdrop illumination */
+.ambient-canvas {
+  position: relative;
+}
+
+.ambient-glow-primary {
+  background: radial-gradient(60% 50% at 20% 0%, rgba(59, 130, 246, 0.14), transparent 70%),
+              radial-gradient(45% 45% at 85% 10%, rgba(6, 182, 212, 0.10), transparent 70%),
+              radial-gradient(50% 45% at 50% 100%, rgba(139, 92, 246, 0.08), transparent 70%);
+}
+
+html:not(.dark) .ambient-glow-primary {
+  background: radial-gradient(60% 50% at 20% 0%, rgba(59, 130, 246, 0.08), transparent 70%),
+              radial-gradient(45% 45% at 85% 10%, rgba(6, 182, 212, 0.06), transparent 70%),
+              radial-gradient(50% 45% at 50% 100%, rgba(139, 92, 246, 0.05), transparent 70%);
+}
+
+.ambient-surface {
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+html:not(.dark) .ambient-surface {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.active-card-glow {
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25), 0 14px 36px -14px rgba(14, 165, 233, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

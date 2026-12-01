@@ -1,0 +1,6 @@
+{
+  "name": "DocMoh",
+  "description": "Your Health. Your Records. Your Doctor. Full-stack digital healthcare ecosystem connecting patients, doctors, diagnostic labs, and hospitals with AI-assisted report explanations, smart scheduling, and digital prescriptions.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
