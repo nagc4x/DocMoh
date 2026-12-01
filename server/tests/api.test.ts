@@ -241,3 +241,114 @@ test('full clinical workflow: register/login, RBAC, consent, report upload, appo
   });
   assert.equal(adminAnalytics.status, 200);
 });
+
+test('persists login history, complete patient details, and complete doctor details in SQLite', async () => {
+  const uniqueSuffix = Date.now();
+  const patientEmail = `persist_patient_${uniqueSuffix}@docmoh.demo`;
+
+  // Register patient with extended health details
+  const regPatient = await api('/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: 'Riya Verma',
+      email: patientEmail,
+      phone: '+91-9811100001',
+      password: 'PatientPass#2026',
+      role: 'patient',
+      privacyConsent: true,
+      termsConsent: true,
+      dateOfBirth: '1992-08-21',
+      gender: 'Female',
+      emergencyContact: 'Karan Verma +91-9811100002',
+      bloodGroup: 'A+',
+      address: '42 Indiranagar, Bengaluru',
+      allergies: 'Sulfa drugs',
+      existingConditions: 'Mild asthma',
+      currentMedications: 'Budesonide inhaler SOS',
+      previousSurgeries: 'Appendectomy (2018)',
+    }),
+  });
+  assert.equal(regPatient.status, 201);
+  const pUser = regPatient.json.user as {
+    last_login_at: string;
+    profile: { address: string; current_medications: string; previous_surgeries: string; blood_group: string };
+  };
+  assert.ok(pUser.last_login_at);
+  assert.equal(pUser.profile.address, '42 Indiranagar, Bengaluru');
+  assert.equal(pUser.profile.current_medications, 'Budesonide inhaler SOS');
+  assert.equal(pUser.profile.previous_surgeries, 'Appendectomy (2018)');
+  assert.equal(pUser.profile.blood_group, 'A+');
+
+  // Failed login attempt followed by successful login
+  const badLogin = await api('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: patientEmail, password: 'WrongPassword#1' }),
+  });
+  assert.equal(badLogin.status, 401);
+
+  const goodLogin = await api('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: patientEmail, password: 'PatientPass#2026' }),
+  });
+  assert.equal(goodLogin.status, 200);
+  const pToken = String(goodLogin.json.accessToken);
+
+  const loginHistRes = await api('/auth/login-history', {
+    headers: { Authorization: `Bearer ${pToken}` },
+  });
+  assert.equal(loginHistRes.status, 200);
+  const entries = loginHistRes.json.loginHistory as Array<{ status: string }>;
+  assert.ok(entries.some((e) => e.status === 'failed'));
+  assert.ok(entries.filter((e) => e.status === 'success').length >= 2);
+
+  // Register doctor with full credentials and update profile
+  const doctorEmail = `persist_doc_${uniqueSuffix}@docmoh.demo`;
+  const regDoc = await api('/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: 'Dr. Meera Iyer',
+      email: doctorEmail,
+      phone: '+91-9822200001',
+      password: 'DoctorPass#2026',
+      role: 'doctor',
+      privacyConsent: true,
+      termsConsent: true,
+      registrationNumber: `MCI-${uniqueSuffix}`,
+      qualifications: 'MBBS, MD (Internal Medicine)',
+      specialization: 'Internal Medicine',
+      experience: 9,
+      consultationFee: 950,
+      languagesSpoken: 'English, Tamil, Hindi',
+      bio: 'Preventive cardiometabolic and primary care specialist.',
+    }),
+  });
+  assert.equal(regDoc.status, 201);
+  const docToken = String(regDoc.json.accessToken);
+  const dUser = regDoc.json.user as {
+    profile: { languages_spoken: string; bio: string; consultation_fee: number };
+  };
+  assert.equal(dUser.profile.languages_spoken, 'English, Tamil, Hindi');
+  assert.equal(dUser.profile.consultation_fee, 950);
+
+  const updateDoc = await api('/doctors/me/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${docToken}` },
+    body: JSON.stringify({
+      qualifications: 'MBBS, MD, FACP',
+      experience: 10,
+      consultationFee: 1100,
+    }),
+  });
+  assert.equal(updateDoc.status, 200);
+  const updatedDocUser = updateDoc.json.user as {
+    profile: { qualifications: string; experience: number; consultation_fee: number };
+  };
+  assert.equal(updatedDocUser.profile.qualifications, 'MBBS, MD, FACP');
+  assert.equal(updatedDocUser.profile.experience, 10);
+  assert.equal(updatedDocUser.profile.consultation_fee, 1100);
+});
+

@@ -618,6 +618,9 @@ export function DoctorProfileSettingsPage() {
   const { user, refreshUser } = useAuth();
   const { pushToast } = useToast();
   const profile = (user?.profile ?? {}) as Record<string, unknown>;
+  const [qualifications, setQualifications] = useState(String(profile.qualifications ?? ''));
+  const [specialization, setSpecialization] = useState(String(profile.specialization ?? ''));
+  const [experience, setExperience] = useState(String(profile.experience ?? '0'));
   const [fee, setFee] = useState(String(profile.consultation_fee ?? '1000'));
   const [bio, setBio] = useState(String(profile.bio ?? ''));
   const [languages, setLanguages] = useState(String(profile.languages_spoken ?? 'English'));
@@ -629,6 +632,9 @@ export function DoctorProfileSettingsPage() {
       await apiFetch('/doctors/me/profile', {
         method: 'PUT',
         body: JSON.stringify({
+          qualifications,
+          specialization,
+          experience: Number(experience),
           consultationFee: Number(fee),
           bio,
           languagesSpoken: languages,
@@ -646,19 +652,33 @@ export function DoctorProfileSettingsPage() {
     <DashboardShell title="Doctor Profile" breadcrumb="Doctor Portal / Profile">
       <form onSubmit={save} className="max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-[#0D1424]/85 p-6 space-y-4">
         <div className="text-xs text-slate-500 font-mono">
-          Registration: {String(profile.registration_number ?? '')} · {String(profile.qualifications ?? '')} · {String(profile.specialization ?? '')}
+          Registration: {String(profile.registration_number ?? '')}
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="doc-prof-qual" className="block text-xs font-medium mb-1">Qualifications</label>
+            <input id="doc-prof-qual" required value={qualifications} onChange={(e) => setQualifications(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
+          </div>
+          <div>
+            <label htmlFor="doc-prof-spec" className="block text-xs font-medium mb-1">Specialization</label>
+            <input id="doc-prof-spec" required value={specialization} onChange={(e) => setSpecialization(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
+          </div>
+          <div>
+            <label htmlFor="doc-prof-exp" className="block text-xs font-medium mb-1">Years of Experience</label>
+            <input id="doc-prof-exp" type="number" min={0} value={experience} onChange={(e) => setExperience(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm font-mono" />
+          </div>
+          <div>
+            <label htmlFor="doc-prof-fee" className="block text-xs font-medium mb-1">Consultation Fee (₹)</label>
+            <input id="doc-prof-fee" type="number" min={0} value={fee} onChange={(e) => setFee(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm font-mono" />
+          </div>
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Consultation Fee (₹)</label>
-          <input type="number" min={0} value={fee} onChange={(e) => setFee(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm font-mono" />
+          <label htmlFor="doc-prof-lang" className="block text-xs font-medium mb-1">Languages Spoken</label>
+          <input id="doc-prof-lang" value={languages} onChange={(e) => setLanguages(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Languages Spoken</label>
-          <input value={languages} onChange={(e) => setLanguages(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
-        </div>
-        <div>
-          <label className="block text-xs font-medium mb-1">Professional Bio</label>
-          <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
+          <label htmlFor="doc-prof-bio" className="block text-xs font-medium mb-1">Professional Bio</label>
+          <textarea id="doc-prof-bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
         </div>
         <label className="flex items-center gap-2 text-sm cursor-pointer">
           <input type="checkbox" checked={onlineEnabled} onChange={(e) => setOnlineEnabled(e.target.checked)} />

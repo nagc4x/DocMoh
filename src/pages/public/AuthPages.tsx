@@ -186,6 +186,7 @@ export function RegisterPage() {
   const [gender, setGender] = useState('Female');
   const [emergencyContact, setEmergencyContact] = useState('');
   const [bloodGroup, setBloodGroup] = useState('');
+  const [address, setAddress] = useState('');
   const [allergies, setAllergies] = useState('');
   const [existingConditions, setExistingConditions] = useState('');
 
@@ -195,6 +196,8 @@ export function RegisterPage() {
   const [specialization, setSpecialization] = useState('Cardiology');
   const [experience, setExperience] = useState('5');
   const [consultationFee, setConsultationFee] = useState('800');
+  const [languagesSpoken, setLanguagesSpoken] = useState('English');
+  const [bio, setBio] = useState('');
 
   // Hospital
   const [hospitalName, setHospitalName] = useState('');
@@ -230,6 +233,7 @@ export function RegisterPage() {
           gender,
           emergencyContact,
           bloodGroup,
+          address,
           allergies,
           existingConditions,
         });
@@ -240,6 +244,8 @@ export function RegisterPage() {
           specialization,
           experience: Number(experience),
           consultationFee: Number(consultationFee),
+          languagesSpoken,
+          bio,
         });
       } else {
         Object.assign(payload, {
@@ -349,6 +355,10 @@ export function RegisterPage() {
                   <label htmlFor="reg-cond" className="block text-xs font-medium mb-1.5">Existing Conditions (Optional)</label>
                   <input id="reg-cond" value={existingConditions} onChange={(e) => setExistingConditions(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
                 </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="reg-addr" className="block text-xs font-medium mb-1.5">Address (Optional)</label>
+                  <input id="reg-addr" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="City, State" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
+                </div>
               </div>
             )}
 
@@ -375,6 +385,14 @@ export function RegisterPage() {
                     <label htmlFor="doc-fee" className="block text-xs font-medium mb-1.5">Fee (₹)</label>
                     <input id="doc-fee" type="number" min={0} value={consultationFee} onChange={(e) => setConsultationFee(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
                   </div>
+                </div>
+                <div>
+                  <label htmlFor="doc-lang" className="block text-xs font-medium mb-1.5">Languages Spoken</label>
+                  <input id="doc-lang" value={languagesSpoken} onChange={(e) => setLanguagesSpoken(e.target.value)} placeholder="e.g. English, Hindi" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
+                </div>
+                <div>
+                  <label htmlFor="doc-bio" className="block text-xs font-medium mb-1.5">Clinical Bio (Optional)</label>
+                  <input id="doc-bio" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Focus areas & clinical experience" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
                 </div>
               </div>
             )}

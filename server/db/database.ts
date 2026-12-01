@@ -299,6 +299,18 @@ function createSchema(): void {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS login_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      email_attempted TEXT NOT NULL,
+      role TEXT,
+      status TEXT NOT NULL CHECK (status IN ('success', 'failed', 'suspended')),
+      failure_reason TEXT DEFAULT '',
+      ip_address TEXT NOT NULL DEFAULT '127.0.0.1',
+      user_agent TEXT NOT NULL DEFAULT '',
+      logged_in_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     -- Performance Indexes on frequently queried columns
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
     CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone);
@@ -309,7 +321,14 @@ function createSchema(): void {
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
     CREATE INDEX IF NOT EXISTS idx_consents_patient_doctor ON patient_consents(patient_id, granted_to_user_id);
     CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_logs(timestamp);
+    CREATE INDEX IF NOT EXISTS idx_login_history_user ON login_history(user_id);
+    CREATE INDEX IF NOT EXISTS idx_login_history_time ON login_history(logged_in_at);
   `);
+
+  const userCols = db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
+  if (!userCols.some((c) => c.name === 'last_login_at')) {
+    db.exec('ALTER TABLE users ADD COLUMN last_login_at TEXT;');
+  }
 }
 
 /**

@@ -83,6 +83,25 @@ function logAudit(
   }
 }
 
+function recordLoginHistory(
+  userId: number | null,
+  emailAttempted: string,
+  role: string | null,
+  status: 'success' | 'failed' | 'suspended',
+  req: Request,
+  failureReason = '',
+): void {
+  try {
+    const userAgent = String(req.headers['user-agent'] ?? '').slice(0, 250);
+    db.prepare(
+      `INSERT INTO login_history (user_id, email_attempted, role, status, failure_reason, ip_address, user_agent)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(userId, emailAttempted.toLowerCase(), role, status, failureReason, req.ip ?? '127.0.0.1', userAgent);
+  } catch (err) {
+    console.error('Login history error:', err);
+  }
+}
+
 function enqueueNotification(
   userId: number,
   title: string,
@@ -199,7 +218,7 @@ function canUserAccessReport(
 function buildUserResponse(userId: number) {
   const user = db
     .prepare(
-      `SELECT id, full_name, email, phone, role, account_status, email_verified, phone_verified, avatar_url, created_at
+      `SELECT id, full_name, email, phone, role, account_status, email_verified, phone_verified, avatar_url, last_login_at, created_at
        FROM users WHERE id = ?`,
     )
     .get(userId) as Record<string, unknown> | undefined;
@@ -252,14 +271,19 @@ const registerSchema = z.object({
   gender: z.string().optional(),
   emergencyContact: z.string().optional(),
   bloodGroup: z.string().optional(),
+  address: z.string().optional(),
   allergies: z.string().optional(),
   existingConditions: z.string().optional(),
+  currentMedications: z.string().optional(),
+  previousSurgeries: z.string().optional(),
   // Doctor fields
   registrationNumber: z.string().optional(),
   qualifications: z.string().optional(),
   specialization: z.string().optional(),
   experience: z.coerce.number().int().min(0).max(70).optional(),
   consultationFee: z.coerce.number().min(0).max(50000).optional(),
+  languagesSpoken: z.string().optional(),
+  bio: z.string().max(1000).optional(),
   // Hospital fields
   hospitalName: z.string().optional(),
   hospitalCity: z.string().optional(),
@@ -328,29 +352,32 @@ router.post('/auth/register', authLimiter, (req, res) => {
     db.exec('BEGIN IMMEDIATE');
     const userRes = db
       .prepare(
-        `INSERT INTO users (full_name, email, phone, password_hash, role, account_status, email_verified, phone_verified)
-         VALUES (?, ?, ?, ?, ?, 'active', 0, 0)`,
+        `INSERT INTO users (full_name, email, phone, password_hash, role, account_status, email_verified, phone_verified, last_login_at)
+         VALUES (?, ?, ?, ?, ?, 'active', 0, 0, datetime('now'))`,
       )
       .run(data.fullName, data.email.toLowerCase(), data.phone, pwHash, data.role);
     const userId = Number(userRes.lastInsertRowid);
 
     if (data.role === 'patient') {
       db.prepare(
-        `INSERT INTO patient_profiles (user_id, date_of_birth, gender, blood_group, emergency_contact, allergies, existing_conditions)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO patient_profiles (user_id, date_of_birth, gender, blood_group, emergency_contact, address, allergies, existing_conditions, current_medications, previous_surgeries)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         userId,
         data.dateOfBirth!,
         data.gender!,
         data.bloodGroup || null,
         data.emergencyContact!,
+        data.address || '',
         data.allergies || '',
         data.existingConditions || '',
+        data.currentMedications || '',
+        data.previousSurgeries || '',
       );
     } else if (data.role === 'doctor') {
       db.prepare(
-        `INSERT INTO doctor_profiles (user_id, registration_number, qualifications, specialization, experience, consultation_fee, verification_status, online_consultation_enabled)
-         VALUES (?, ?, ?, ?, ?, ?, 'pending', 1)`,
+        `INSERT INTO doctor_profiles (user_id, registration_number, qualifications, specialization, experience, consultation_fee, languages_spoken, bio, verification_status, online_consultation_enabled)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 1)`,
       ).run(
         userId,
         data.registrationNumber!,
@@ -358,6 +385,8 @@ router.post('/auth/register', authLimiter, (req, res) => {
         data.specialization!,
         data.experience ?? 1,
         data.consultationFee ?? 600,
+        data.languagesSpoken || 'English',
+        data.bio || '',
       );
       doctorCache.invalidateByPrefix('doctors:');
     } else if (data.role === 'hospital_admin') {
@@ -396,6 +425,7 @@ router.post('/auth/register', authLimiter, (req, res) => {
         : 'Your onboarding submission has been received and queued for credential verification.',
       'welcome',
     );
+    recordLoginHistory(userId, data.email, data.role, 'success', req);
     logAudit(userId, 'USER_REGISTER', 'user', userId, req, { role: data.role });
 
     const tokens = issueAuthTokens(userId, data.role, data.email.toLowerCase());
@@ -436,20 +466,56 @@ router.post('/auth/login', authLimiter, (req, res) => {
     | undefined;
 
   if (!user || !verifyPassword(password, user.password_hash)) {
+    recordLoginHistory(
+      user?.id ?? null,
+      email,
+      user?.role ?? null,
+      'failed',
+      req,
+      user ? 'Invalid password' : 'Account not found',
+    );
+    logAudit(user?.id ?? null, 'USER_LOGIN_FAILED', 'user', user?.id ?? email, req);
     res.status(401).json({ error: 'Invalid email or password.' });
     return;
   }
   if (user.account_status === 'suspended') {
+    recordLoginHistory(user.id, email, user.role, 'suspended', req, 'Account suspended');
     res.status(403).json({ error: 'This account has been suspended. Contact support.' });
     return;
   }
 
+  db.prepare(`UPDATE users SET last_login_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`).run(
+    user.id,
+  );
+  recordLoginHistory(user.id, user.email, user.role, 'success', req);
   const tokens = issueAuthTokens(user.id, user.role, user.email);
   logAudit(user.id, 'USER_LOGIN', 'user', user.id, req);
   res.json({
     ...tokens,
     user: buildUserResponse(user.id),
   });
+});
+
+router.get('/auth/login-history', requireAuth, (req: AuthRequest, res) => {
+  const showAll = req.auth!.role === 'super_admin' && req.query.scope === 'all';
+  const rows = showAll
+    ? db
+        .prepare(
+          `SELECT lh.*, u.full_name
+           FROM login_history lh
+           LEFT JOIN users u ON u.id = lh.user_id
+           ORDER BY lh.id DESC LIMIT 100`,
+        )
+        .all()
+    : db
+        .prepare(
+          `SELECT id, user_id, email_attempted, role, status, failure_reason, ip_address, user_agent, logged_in_at
+           FROM login_history
+           WHERE user_id = ?
+           ORDER BY id DESC LIMIT 25`,
+        )
+        .all(req.auth!.sub);
+  res.json({ loginHistory: rows });
 });
 
 router.post('/auth/refresh', (req, res) => {

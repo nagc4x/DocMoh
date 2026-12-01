@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Bell, CheckCheck, Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
 import { DashboardShell } from '../../components/ui/DashboardShell';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { StatusText } from '../../components/ui/StatusText';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -290,6 +291,22 @@ export function SettingsPage() {
   const { pushToast } = useToast();
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [loginHistory, setLoginHistory] = useState<
+    Array<{
+      id: number;
+      status: string;
+      ip_address: string;
+      user_agent: string;
+      logged_in_at: string;
+      failure_reason?: string;
+    }>
+  >([]);
+
+  useEffect(() => {
+    apiFetch<{ loginHistory: typeof loginHistory }>('/auth/login-history')
+      .then((res) => setLoginHistory(res.loginHistory))
+      .catch(() => {});
+  }, []);
 
   async function verifyEmail() {
     await apiFetch('/auth/verify-email', { method: 'POST' });
@@ -322,7 +339,7 @@ export function SettingsPage() {
 
   return (
     <DashboardShell title="Account Settings" breadcrumb="Account / Settings">
-      <div className="max-w-2xl space-y-6">
+      <div className="max-w-3xl space-y-6">
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-[#0D1424]/85 p-6 space-y-3">
           <h2 className="font-display text-base font-semibold">Appearance</h2>
           <div className="flex gap-3">
@@ -358,6 +375,36 @@ export function SettingsPage() {
           <input type="password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New strong password (8+ chars, A-Z, a-z, 0-9)" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-sm" />
           <button type="submit" className="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white">Update Password</button>
         </form>
+
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-[#0D1424]/85 p-6 space-y-3 overflow-x-auto">
+          <h2 className="font-display text-base font-semibold">Recent Login Activity</h2>
+          {loginHistory.length === 0 ? (
+            <p className="text-xs text-slate-500">No recorded sign-in events yet.</p>
+          ) : (
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <th className="py-2 pr-4 font-medium">Timestamp</th>
+                  <th className="py-2 pr-4 font-medium">Outcome</th>
+                  <th className="py-2 pr-4 font-medium">IP Address</th>
+                  <th className="py-2 font-medium">Client</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+                {loginHistory.map((row) => (
+                  <tr key={row.id}>
+                    <td className="py-2.5 pr-4 font-mono tabular-nums whitespace-nowrap">{row.logged_in_at}</td>
+                    <td className="py-2.5 pr-4">
+                      <StatusText status={row.status === 'success' ? 'verified' : 'rejected'} label={row.status} />
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono">{row.ip_address}</td>
+                    <td className="py-2.5 text-slate-500 max-w-xs truncate">{row.user_agent || 'Direct Client'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
       </div>
     </DashboardShell>
   );
